@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>癒見照護 HealTrace｜傷口修復追蹤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#eef4f3; --surface:#ffffff; --surface2:#f4f8f7; --ink:#17302e; --muted:#5f7471;
+  --line:#d8e5e2; --teal:#0b7a6e; --teal-dark:#075e55; --teal-soft:#e0f2ef;
+  --green:#15803d; --green-bg:#e7f6ec; --amber:#b45309; --amber-bg:#fdf0dc;
+  --red:#be123c; --red-bg:#fde8ee; --shadow:0 10px 30px rgba(11,60,54,.08);
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1716; --surface:#142321; --surface2:#1a2c2a; --ink:#e6f2f0; --muted:#9db8b3;
+    --line:#27403c; --teal:#2dd4bf; --teal-dark:#5eead4; --teal-soft:#123b36;
+    --green:#4ade80; --green-bg:#123524; --amber:#fbbf24; --amber-bg:#3a2c10;
+    --red:#fb7185; --red-bg:#3d1622; --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans TC",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,input,select{min-height:44px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* ---------- top toolbar ---------- */
+.toolbar{
+  position:sticky;top:0;z-index:30;background:var(--surface);
+  border-bottom:1px solid var(--line);
+}
+.toolbar-inner{
+  max-width:1180px;margin:0 auto;padding:10px 16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;background:var(--teal);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex:none;
+}
+@media (prefers-color-scheme:dark){.brand-mark{color:#06231f}}
+.brand b{font-size:17px;letter-spacing:.02em}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px;
+}
+.tab-btn.active{background:var(--teal-soft);color:var(--teal-dark);border-color:var(--line)}
+.tool-actions{display:flex;gap:6px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  padding:8px 14px;border-radius:12px;font-weight:700;font-size:14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+}
+.btn:hover{border-color:var(--teal)}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.btn.primary{color:#06231f}}
+.btn.primary:hover{background:var(--teal-dark)}
+.btn.danger{color:var(--red);border-color:var(--red)}
+.btn.armed{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.big{width:100%;padding:13px 16px;font-size:16px;border-radius:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+.panel{display:none}
+.panel.active{display:block;animation:fade .22s ease-out}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel.active{animation:none}html{scroll-behavior:auto}}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.page-head h1{font-size:26px;margin:0 0 4px;letter-spacing:.01em}
+.page-head p{margin:0;color:var(--muted);font-size:14px;line-height:1.6;max-width:640px}
+.session-note{
+  background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber);
+  border-radius:12px;padding:9px 13px;font-size:13px;font-weight:700;line-height:1.55;max-width:360px;
+}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.stat .num{font-size:28px;font-weight:900;line-height:1.1}
+.stat .lbl{color:var(--muted);font-size:13px;font-weight:700;margin-top:2px}
+
+.grid-main{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h2{font-size:17px;margin:0 0 4px}
+.card h3{font-size:15px;margin:0 0 8px}
+.card .sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 14px}
+.stack{display:flex;flex-direction:column;gap:16px}
+
+label.f{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+label.f:first-of-type{margin-top:0}
+input[type=text],input[type=password],input[type=url],input[type=date],input[type=number],input[type=datetime-local],select,textarea{
+  width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface2);
+  padding:10px 12px;font-size:15px;
+}
+textarea{min-height:76px;resize:vertical;line-height:1.6}
+input[type=range]{width:100%;accent-color:var(--teal);height:44px}
+
+.wound-item{
+  width:100%;text-align:left;border:1px solid var(--line);background:var(--surface2);
+  border-radius:14px;padding:12px 14px;margin-bottom:9px;display:flex;gap:10px;align-items:center;
+}
+.wound-item.selected{border-color:var(--teal);background:var(--teal-soft)}
+.wound-item .grow{flex:1;min-width:0}
+.wound-item b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wound-item small{color:var(--muted);font-size:12px}
+.wound-item .score{font-size:20px;font-weight:900;color:var(--teal-dark)}
+.empty{
+  border:1.5px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;
+  color:var(--muted);font-size:14px;line-height:1.7;background:var(--surface2);
+}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;text-align:left}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.55}
+.step b{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--teal);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+@media (prefers-color-scheme:dark){.step .n{color:#06231f}}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;border:1px solid}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.badge.green{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.badge.yellow{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.badge.red{background:var(--red-bg);color:var(--red);border-color:var(--red)}
+.badge.grey{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+
+.detail-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.detail-head h2{font-size:21px}
+.meta{color:var(--muted);font-size:13px;line-height:1.65}
+.score-box{text-align:right}
+.score-box .big{font-size:42px;font-weight:900;color:var(--teal-dark);line-height:1}
+.score-box small{color:var(--muted);font-weight:700;font-size:12px}
+.progress{height:11px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:14px 0}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--teal),#34c79a);border-radius:999px;transition:width .5s ease}
+.action-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.action-row .btn{flex:1;min-width:140px}
+
+.chart-wrap{margin-top:8px}
+.chart-wrap svg{width:100%;height:auto;display:block}
+.compare{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;background:var(--surface2)}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .after{clip-path:inset(0 0 0 50%)}
+.compare .tag{position:absolute;top:10px;background:rgba(10,25,23,.78);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;z-index:2}
+.compare .tag.l{left:10px}.compare .tag.r{right:10px}
+.compare .divider{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);z-index:2}
+
+.timeline{display:flex;flex-direction:column;gap:11px}
+.record{display:flex;gap:13px;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--surface2)}
+.record .thumb{width:92px;height:92px;border-radius:11px;overflow:hidden;flex:none;background:var(--teal-soft);display:flex;align-items:center;justify-content:center;color:var(--teal-dark);font-size:12px;font-weight:800;text-align:center}
+.record .thumb img{width:100%;height:100%;object-fit:cover}
+.record .body{flex:1;min-width:0}
+.record .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.record .when{font-weight:800;font-size:14px}
+.record p{margin:6px 0;font-size:13.5px;line-height:1.65}
+.record .sym{color:var(--muted);font-size:12.5px;line-height:1.6}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;width:40px;height:40px;min-height:40px;font-size:16px;color:var(--muted);flex:none}
+.icon-btn:hover{color:var(--red);border-color:var(--red)}
+
+/* check-in */
+.photo-stage{
+  position:relative;border-radius:16px;overflow:hidden;background:#10201e;aspect-ratio:4/3;
+  display:flex;align-items:center;justify-content:center;border:1px solid var(--line);
+}
+.photo-stage img,.photo-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo-placeholder{color:#cfe6e1;text-align:center;padding:24px;font-size:14px;line-height:1.7;max-width:320px}
+.photo-placeholder svg{margin-bottom:8px}
+.guide-frame{
+  position:absolute;inset:12% 16%;border:2px dashed rgba(94,234,212,.9);border-radius:22px;
+  pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;
+}
+.guide-frame span{background:rgba(8,25,22,.75);color:#d9fff5;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.chip.warn{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
+.chip.ok{background:var(--green-bg);color:var(--green);border-color:var(--green)}
+.file-label{
+  flex:1;min-height:44px;border:1px solid var(--teal);color:var(--teal-dark);background:var(--teal-soft);
+  border-radius:12px;font-weight:800;font-size:14px;display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;cursor:pointer;padding:8px 12px;text-align:center;
+}
+.file-label input{display:none}
+.toggle-confirm{
+  width:100%;margin-top:11px;border:1.5px dashed var(--line);background:var(--surface2);
+  border-radius:12px;padding:11px 13px;font-weight:700;font-size:14px;text-align:left;
+  display:flex;gap:10px;align-items:center;
+}
+.toggle-confirm .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.toggle-confirm.on{border-color:var(--teal);background:var(--teal-soft)}
+.toggle-confirm.on .box{background:var(--teal);border-color:var(--teal)}
+
+.seg{display:flex;gap:7px;flex-wrap:wrap}
+.seg button{
+  flex:1;min-width:86px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);
+  border-radius:11px;padding:9px 8px;font-weight:700;font-size:13.5px;
+}
+.seg button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#06231f}}
+.seg button.on.bad{background:var(--red);border-color:var(--red);color:#fff}
+.pain-row{display:flex;align-items:center;gap:12px}
+.pain-val{font-size:26px;font-weight:900;color:var(--teal-dark);min-width:64px;text-align:center}
+.pain-val small{font-size:12px;color:var(--muted)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+
+.result{margin-top:16px;border:2px solid var(--line);border-radius:var(--radius);padding:18px;background:var(--surface)}
+.result.green{border-color:var(--green)} .result.yellow{border-color:var(--amber)} .result.red{border-color:var(--red)}
+.result-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.next-action{border-radius:13px;padding:13px 15px;margin:13px 0;font-size:15px;line-height:1.65}
+.next-action.green{background:var(--green-bg)} .next-action.yellow{background:var(--amber-bg)} .next-action.red{background:var(--red-bg)}
+.next-action b{font-size:17px}
+.evidence{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.evidence li{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.65}
+.evidence .arrow{color:var(--teal-dark);font-weight:900}
+.disclaimer{color:var(--muted);font-size:12.5px;line-height:1.65;margin-top:12px}
+
+/* tasks & guide */
+.task{display:flex;gap:11px;align-items:center;border:1px solid var(--line);background:var(--surface2);border-radius:13px;padding:11px 13px;margin-bottom:9px}
+.task .check{width:40px;height:40px;min-height:40px;border-radius:11px;border:2px solid var(--teal);background:var(--surface);color:var(--teal-dark);font-size:17px;font-weight:900;flex:none}
+.task.done .check{background:var(--teal);color:#fff}
+.task.done .t-title{text-decoration:line-through;color:var(--muted)}
+.task .grow{flex:1;min-width:0}
+.task .t-title{font-weight:700;font-size:14.5px;line-height:1.5}
+.task small{color:var(--muted);font-size:12.5px}
+.rec-box{background:var(--teal-soft);border:1px solid var(--teal);border-radius:14px;padding:14px 15px;margin-top:14px;font-size:14px;line-height:1.7}
+.rec-box b{font-size:15.5px}
+.ol-steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:11px;font-size:14px;line-height:1.65}
+.ol-steps li{display:flex;gap:11px}
+.ol-steps .n{width:26px;height:26px;border-radius:50%;background:var(--teal-soft);color:var(--teal-dark);font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;font-size:13px}
+.redflags{background:var(--red-bg);border:1px solid var(--red);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.75}
+.redflags b{color:var(--red)}
+.warn-box{background:var(--amber-bg);border:1.5px solid var(--amber);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.75}
+.warn-box b{color:var(--amber)}
+.source-banner{display:inline-flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;color:var(--muted);margin-top:8px}
+.status-line{font-size:13.5px;font-weight:700;line-height:1.65;margin-top:10px}
+.status-line.ok{color:var(--green)} .status-line.err{color:var(--red)}
+details.code-box{margin-top:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface2);padding:12px 14px}
+details.code-box summary{cursor:pointer;font-weight:800;font-size:14px;min-height:36px;display:flex;align-items:center}
+details.code-box pre{font-size:12px;line-height:1.6;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word}
+.steps-list{margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.8}
+
+.data-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.data-actions .btn,.data-actions .file-label{padding:12px}
+#summary-text{min-height:170px;font-size:14px}
+
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%) translateY(16px);z-index:60;
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#10201e;color:#eafffa;border-radius:13px;padding:12px 17px;font-size:14px;font-weight:700;
+  box-shadow:0 14px 34px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;max-width:min(92vw,520px);
+  line-height:1.55;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%)}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 34px;color:var(--muted);font-size:12.5px;line-height:1.7}
+
+@media (max-width:880px){
+  .grid-main,.grid-2{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .brand{margin-right:0;width:100%}
+  .tabs{order:3;width:100%;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+  .tab-btn{white-space:nowrap;padding:8px 1px;font-size:12.5px}
+  .tool-actions{margin-left:auto}
+  .steps{grid-template-columns:1fr}
+  .two-col{grid-template-columns:1fr}
+  .record .thumb{width:72px;height:72px}
+  .page-head h1{font-size:22px}
+  .data-actions{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="toolbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>
+      </div>
+      <div><b>癒見照護 HealTrace</b><small>AI 傷口修復追蹤與居家照護</small></div>
+    </div>
+    <nav class="tabs" aria-label="主要功能">
+      <button class="tab-btn active" data-tab="dashboard">傷口追蹤</button>
+      <button class="tab-btn" data-tab="checkin">拍照紀錄</button>
+      <button class="tab-btn" data-tab="care">照護與衛教</button>
+      <button class="tab-btn" data-tab="ai">AI 設定</button>
+      <button class="tab-btn" data-tab="data">資料與摘要</button>
+    </nav>
+    <div class="tool-actions">
+      <button class="btn" id="btn-export-top">匯出備份</button>
+      <button class="btn primary" id="btn-download-html-top">下載 HTML 檔</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 傷口追蹤 ============ -->
+  <section class="panel active" id="panel-dashboard">
+    <div class="page-head">
+      <div>
+        <h1>傷口追蹤總覽</h1>
+        <p>建立傷口檔案後，每次換藥拍照並填寫症狀，系統會結合影像指標、症狀與歷史變化，給出風險燈號與下一步行動。</p>
+      </div>
+      <div class="session-note">此單檔版資料保留在本次開啟期間。關閉前請到「資料與摘要」匯出備份，下次開啟再匯入即可接續。</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="num" id="stat-wounds">0</div><div class="lbl">追蹤中的傷口</div></div>
+      <div class="stat"><div class="num" id="stat-records">0</div><div class="lbl">拍照紀錄總數</div></div>
+      <div class="stat"><div class="num" id="stat-tasks">0</div><div class="lbl">待完成照護任務</div></div>
+      <div class="stat"><div class="num" id="stat-risk">—</div><div class="lbl">目前最高風險燈號</div></div>
+    </div>
+
+    <div class="grid-main">
+      <div class="stack">
+        <div class="card">
+          <h2>我的傷口</h2>
+          <p class="sub">點選傷口查看趨勢與歷史紀錄。</p>
+          <div id="wound-list"></div>
+        </div>
+        <div class="card">
+          <h2>建立新傷口檔案</h2>
+          <p class="sub">填寫基本資料即可開始追蹤，之後每次紀錄都會歸到這個傷口底下。</p>
+          <label class="f" for="w-title">傷口名稱 *</label>
+          <input type="text" id="w-title" placeholder="例如：右膝運動擦傷" maxlength="40" />
+          <label class="f" for="w-location">受傷部位</label>
+          <input type="text" id="w-location" placeholder="例如：右膝前側" maxlength="30" />
+          <label class="f" for="w-type">傷口類型</label>
+          <select id="w-type">
+            <option>急性擦傷 / 割傷</option>
+            <option>外科術後縫合傷口</option>
+            <option>燙傷 / 水泡</option>
+            <option>慢性傷口 / 壓瘡</option>
+            <option>其他</option>
+          </select>
+          <label class="f" for="w-date">受傷 / 手術日期</label>
+          <input type="date" id="w-date" />
+          <div style="height:14px"></div>
+          <button class="btn primary big" id="btn-create-wound">建立檔案並開始拍照</button>
+        </div>
+      </div>
+      <div id="wound-detail"></div>
+    </div>
+  </section>
+
+  <!-- ============ 拍照紀錄 ============ -->
+  <section class="panel" id="panel-checkin">
+    <div class="page-head">
+      <div>
+        <h1>今日拍照與症狀紀錄</h1>
+        <p>先拍下傷口，再填寫今天的症狀。評估會把影像指標、主觀症狀與上次紀錄一起判斷，而不是只看單張照片。</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>1. 傷口照片</h2>
+        <p class="sub">建議距離約 15 公分、光線充足、傷口置於畫面中央。照片只在本機處理，不會上傳。</p>
+        <label class="f" for="checkin-wound">追蹤目標傷口</label>
+        <select id="checkin-wound"></select>
+        <div style="height:12px"></div>
+        <div class="photo-stage" id="photo-stage">
+          <div class="photo-placeholder" id="photo-placeholder">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <div>尚未拍攝照片<br/>可用即時鏡頭，或呼叫系統相機 / 相簿上傳</div>
+          </div>
+          <video id="live-video" autoplay playsinline muted hidden></video>
+          <img id="photo-preview" alt="傷口照片預覽" hidden />
+          <div class="guide-frame" id="guide-frame" hidden><span>請將傷口對準框內</span></div>
+        </div>
+        <div class="chips" id="photo-chips"></div>
+        <div class="action-row">
+          <button class="btn" id="btn-live-camera">開啟即時鏡頭</button>
+          <button class="btn primary" id="btn-capture" hidden>拍下這一張</button>
+          <label class="file-label">系統相機拍照 / 上傳照片
+            <input type="file" id="photo-input" accept="image/*" capture="environment" />
+          </label>
+        </div>
+        <button class="toggle-confirm" id="btn-confirm-photo" aria-pressed="false">
+          <span class="box" id="confirm-box"></span>
+          <span>我確認傷口已清楚位於畫面中央（無照片時可略過）</span>
+        </button>
+      </div>
+
+      <div class="card">
+        <h2>2. 今日症狀</h2>
+        <p class="sub">依實際感受填寫即可；疼痛、滲液、紅腫與異味是判斷感染風險的重要線索。</p>
+
+        <label class="f" for="pain-range">疼痛程度（0 不痛 ～ 10 非常痛）</label>
+        <div class="pain-row">
+          <input type="range" id="pain-range" min="0" max="10" step="1" value="2" />
+          <div class="pain-val"><span id="pain-val">2</span><small> / 10</small></div>
+        </div>
+
+        <label class="f" for="temp-input">體溫（°C，可留空）</label>
+        <input type="number" id="temp-input" min="34" max="42" step="0.1" placeholder="例如 36.8" inputmode="decimal" />
+
+        <div class="two-col">
+          <div>
+            <label class="f">滲液量</label>
+            <div class="seg" data-seg="exudate">
+              <button data-val="none">乾燥</button><button data-val="low" class="on">微量</button>
+              <button data-val="moderate">中量</button><button data-val="high" class="bad">大量</button>
+            </div>
+          </div>
+          <div>
+            <label class="f">異味</label>
+            <div class="seg" data-seg="odor">
+              <button data-val="none" class="on">無</button><button data-val="mild">輕微</button>
+              <button data-val="strong" class="bad">明顯異味</button>
+            </div>
+          </div>
+          <div>
+            <label class="f">周圍紅腫變化</label>
+            <div class="seg" data-seg="redness">
+              <button data-val="none">無紅腫</button><button data-val="stable" class="on">穩定</button>
+              <button data-val="spreading" class="bad">正在擴大</button>
+            </div>
+          </div>
+          <div>
+            <label class="f">腫脹程度</label>
+            <div class="seg" data-seg="swelling">
+              <button data-val="none" class="on">無</button><button data-val="mild">輕微</button>
+              <button data-val="severe" class="bad">明顯腫脹</button>
+            </div>
+          </div>
+          <div>
+            <label class="f">黃白色膿性分泌物</label>
+            <div class="seg" data-seg="pus">
+              <button data-val="no" class="on">沒有</button><button data-val="yes" class="bad">有</button>
+            </div>
+          </div>
+          <div>
+            <label class="f">出血狀況</label>
+            <div class="seg" data-seg="bleeding">
+              <button data-val="none" class="on">無</button><button data-val="slight">微量滲血</button>
+              <button data-val="active" class="bad">持續出血</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="f" for="checkin-note">備註（換藥情形、用藥、其他感受）</label>
+        <textarea id="checkin-note" placeholder="例如：今早已換人工皮，活動時膝蓋微緊" maxlength="300"></textarea>
+
+        <div style="height:14px"></div>
+        <button class="btn primary big" id="btn-analyze">進行症狀＋影像評估</button>
+      </div>
+    </div>
+    <div id="result-area"></div>
+  </section>
+
+  <!-- ============ 照護與衛教 ============ -->
+  <section class="panel" id="panel-care">
+    <div class="page-head">
+      <div>
+        <h1>照護任務與換藥衛教</h1>
+        <p>評估完成後系統會自動建立下一步任務；你也可以自行新增換藥、拍照或回診提醒。</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="stack">
+        <div class="card">
+          <h2>照護任務</h2>
+          <p class="sub">點左側方框標記完成。</p>
+          <div id="task-list"></div>
+          <label class="f" for="task-title">新增任務</label>
+          <input type="text" id="task-title" placeholder="例如：更換人工皮、回診拆線" maxlength="60" />
+          <label class="f" for="task-due">預定時間</label>
+          <input type="datetime-local" id="task-due" />
+          <div style="height:12px"></div>
+          <button class="btn primary big" id="btn-add-task">新增照護任務</button>
+        </div>
+        <div class="redflags">
+          <b>出現以下紅旗症狀，請盡快就醫，不要只靠居家觀察：</b><br/>
+          發燒 38.5°C 以上、紅腫快速擴散或出現紅線往外延伸、黃綠色膿液或明顯異味、疼痛突然加劇、傷口裂開、持續出血壓不住、傷口周圍發黑或麻木。糖尿病、免疫力低下或血液循環不良者，門檻應更低。
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>敷料選用配對</h2>
+          <p class="sub">選擇傷口類型與滲液量，配對適合的居家敷料。</p>
+          <label class="f">傷口類型</label>
+          <div class="seg" data-guide="type">
+            <button data-val="abrasion" class="on">擦傷 / 割傷</button>
+            <button data-val="surgical">術後縫合口</button>
+            <button data-val="burn">燙傷 / 水泡</button>
+          </div>
+          <label class="f">滲液量</label>
+          <div class="seg" data-guide="exudate">
+            <button data-val="low" class="on">乾燥或微量</button>
+            <button data-val="high">中大量滲出</button>
+          </div>
+          <div class="rec-box" id="dressing-result"></div>
+        </div>
+        <div class="card">
+          <h2>標準居家換藥四步驟</h2>
+          <p class="sub">口訣：洗、沖、拍、蓋。避免用雙氧水或碘酒直接沖洗新生肉芽組織。</p>
+          <ol class="ol-steps">
+            <li><span class="n">1</span><div><b>洗淨雙手：</b>用肥皂洗手，備妥無菌生理食鹽水、棉棒與新敷料。</div></li>
+            <li><span class="n">2</span><div><b>生理食鹽水沖洗：</b>由傷口中心向外環形沖洗，再以無菌棉棒輕壓吸乾，每支棉棒只用一次。</div></li>
+            <li><span class="n">3</span><div><b>拍照記錄：</b>趁敷料剛取下、傷口最清晰時，在「拍照紀錄」留下今天的照片與症狀。</div></li>
+            <li><span class="n">4</span><div><b>覆蓋敷料：</b>敷料邊緣大於傷口周圍至少 1.5～2 公分，完整密封隔絕外部細菌。</div></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AI 設定 ============ -->
+  <section class="panel" id="panel-ai">
+    <div class="page-head">
+      <div>
+        <h1>AI 設定</h1>
+        <p>選擇評估來源：本機規則引擎、個人 Gemini API Key，或自架 AI Proxy。照片只會在你按下評估時，送往你選擇的來源。</p>
+      </div>
+    </div>
+    <div class="warn-box" style="margin-bottom:16px">
+      <b>GitHub Pages 是公開靜態網站：</b>任何人都能下載你的 HTML 與 repo 內容。
+      <b>絕對不要把 Gemini API Key 寫進 HTML、repo，或用 GitHub Actions 把 Key 注入前端</b>——那等於公開金鑰，別人可盜用你的配額與費用。
+      個人使用時請在下方輸入 Key（只存在你手機的瀏覽器）；要公開給多人使用，請改用自架 Proxy，讓 Key 留在伺服器端。
+    </div>
+    <div class="grid-2">
+      <div class="stack">
+        <div class="card">
+          <h2>評估來源</h2>
+          <p class="sub">模型固定使用 <b>gemini-3.5-flash-lite</b> 做影像特徵 JSON 分析；呼叫失敗時自動降級為本機規則引擎，並在報告標示來源。</p>
+          <div class="seg" data-ai-mode>
+            <button data-val="rule" class="on">規則引擎</button>
+            <button data-val="gemini">個人 Gemini Key</button>
+            <button data-val="proxy">自架 Proxy</button>
+          </div>
+          <div class="status-line" id="ai-mode-status"></div>
+        </div>
+
+        <div class="card">
+          <h2>個人模式：Gemini API Key</h2>
+          <p class="sub">Key 只存在這台裝置的瀏覽器，不會寫入 HTML 檔、不會出現在匯出備份中，畫面也不顯示明文。預設只存 sessionStorage（關閉分頁即清除）；開啟「記住」才改存 localStorage。</p>
+          <label class="f" for="gemini-key-input">Gemini API Key</label>
+          <input type="password" id="gemini-key-input" placeholder="貼上你的 API Key（儲存後不顯示）" autocomplete="off" />
+          <button class="toggle-confirm" id="btn-remember-key" aria-pressed="false">
+            <span class="box" id="remember-box"></span>
+            <span>記住在此裝置（localStorage，共用裝置不建議）</span>
+          </button>
+          <div class="action-row">
+            <button class="btn primary" id="btn-save-key">儲存 Key</button>
+            <button class="btn" id="btn-test-key">測試連線</button>
+            <button class="btn danger" id="btn-clear-key">清除 Key</button>
+          </div>
+          <div class="status-line" id="key-status"></div>
+          <p class="disclaimer">
+            安全建議：在 Google AI Studio / Google Cloud 為這把 Key 設定 <b>HTTP referrer 限制</b>（只允許你的 GitHub Pages 網域，例如 <span style="word-break:break-all">https://你的帳號.github.io/*</span>），
+            並限制 API 權限只開 Generative Language API；同時留意用量與帳單告警。即使如此，瀏覽器端的 Key 仍可能被同裝置使用者取出，公開部署請用 Proxy。
+          </p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>正式公開部署：自架 AI Proxy</h2>
+          <p class="sub">填入你自己的 HTTPS Proxy endpoint（不含任何 Key）。前端會 POST 照片與症狀 JSON 給 Proxy，由 Proxy 在伺服器端帶著 Key 呼叫 Gemini，再回傳分析 JSON。</p>
+          <label class="f" for="proxy-url-input">Proxy HTTPS Endpoint</label>
+          <input type="text" id="proxy-url-input" placeholder="https://your-proxy.example.com/analyze" autocomplete="off" inputmode="url" />
+          <div class="action-row">
+            <button class="btn primary" id="btn-save-proxy">儲存 Proxy</button>
+            <button class="btn" id="btn-test-proxy">測試連線</button>
+            <button class="btn danger" id="btn-clear-proxy">清除</button>
+          </div>
+          <div class="status-line" id="proxy-status"></div>
+          <details class="code-box">
+            <summary>Proxy 介面規格與 Cloudflare Worker 範例</summary>
+            <p class="sub" style="margin-top:8px">
+              請求：POST JSON，含 <code>model</code>、<code>prompt</code>、<code>image:{mimeType,data}</code>、<code>wound</code>、<code>symptoms</code>；
+              健康檢查為 <code>{action:"ping"}</code>。回應：分析 JSON 物件（或 <code>{result:{...}}</code>），欄位含
+              <code>woundDetected, score, riskLevel, riskText, trendText, features{color,margin,exudate}, careAdvice, evidence[]</code>。
+              下方範例把 Key 放在 Worker 的環境變數 <code>GEMINI_API_KEY</code>，並限制只允許你的 GitHub Pages 來源。
+            </p>
+            <pre>const ALLOWED_ORIGIN = "https://你的帳號.github.io";
+export default {
+  async fetch(req, env) {
+    const cors = {
+      "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type"
+    };
+    if (req.method === "OPTIONS")
+      return new Response(null, { headers: cors });
+    if (req.headers.get("Origin") !== ALLOWED_ORIGIN)
+      return new Response("Forbidden", { status: 403, headers: cors });
+    const body = await req.json();
+    if (body.action === "ping")
+      return Response.json({ ok: true }, { headers: cors });
+    const model = "gemini-3.5-flash-lite";
+    const res = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/"
+        + model + ":generateContent",
+      { method: "POST",
+        headers: { "Content-Type": "application/json",
+                   "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [
+          { text: body.prompt },
+          { inlineData: { mimeType: body.image.mimeType,
+                          data: body.image.data } }
+        ]}],
+        generationConfig: { responseMimeType: "application/json" } })
+      });
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!text) return Response.json(
+      { error: "Gemini 無回應" }, { status: 502, headers: cors });
+    return new Response(text,
+      { headers: { ...cors, "Content-Type": "application/json" } });
+  }
+};</pre>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>放到 GitHub Pages 用手機開啟</h2>
+          <ol class="steps-list">
+            <li>在「資料與摘要」下載 <b>healtrace.html</b>，改名為 <b>index.html</b>。</li>
+            <li>建立 GitHub repo，把 index.html 上傳到 repo 根目錄（repo 內不要放任何 Key）。</li>
+            <li>到 repo 的 Settings → Pages，Source 選 Deploy from a branch，選 main 分支與 / (root)。</li>
+            <li>等部署完成，用手機開啟 <span style="word-break:break-all">https://你的帳號.github.io/repo名稱/</span>，可加入主畫面當 App 用。</li>
+            <li>在手機上打開本頁「AI 設定」，輸入個人 Key 或 Proxy endpoint 即可使用 Gemini 分析。</li>
+          </ol>
+          <p class="disclaimer">提醒：GitHub Pages 網址是公開的，任何人都能開啟頁面；你的傷口資料與 Key 只存在自己手機瀏覽器，不會被其他訪客看到，但也請勿在共用裝置上選擇「記住 Key」。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 資料與摘要 ============ -->
+  <section class="panel" id="panel-data">
+    <div class="page-head">
+      <div>
+        <h1>資料、備份與回診摘要</h1>
+        <p>把追蹤資料匯出成備份檔保存，或產生文字摘要，複製給醫師與家屬。</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h2>回診文字摘要</h2>
+        <p class="sub">依目前選取的傷口自動產生，包含癒合指數變化與最新症狀。</p>
+        <textarea id="summary-text" readonly></textarea>
+        <div class="action-row">
+          <button class="btn" id="btn-copy-summary">複製摘要</button>
+          <button class="btn" id="btn-download-summary">下載摘要 .txt</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>備份與檔案</h2>
+          <p class="sub">匯出備份包含傷口、紀錄、照片與任務；匯入後可接續追蹤。下載 HTML 檔則可離線開啟本頁使用。</p>
+          <div class="data-actions">
+            <button class="btn primary" id="btn-export">匯出備份 JSON</button>
+            <label class="file-label">匯入備份 JSON
+              <input type="file" id="import-input" accept=".json,application/json" />
+            </label>
+            <button class="btn" id="btn-download-html">下載此頁 HTML 檔</button>
+            <button class="btn danger" id="btn-clear-all">清除全部資料</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>評估方式與限制</h2>
+          <p class="sub" style="margin-bottom:0">
+            本單檔版不內嵌任何雲端 AI 金鑰。預設以本機像素指標（亮度、清晰度、偏紅像素比例）加上症狀與紅旗規則評估，照片不離開裝置；
+            若你在「AI 設定」啟用個人 Gemini Key 或自架 Proxy，按下評估時照片會送往該來源做影像分析，報告會標示來源，失敗時自動降級規則引擎。
+            評估結果僅供居家照護追蹤與回診參考，不是醫療診斷；出現紅旗症狀時請優先就醫。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>癒見照護 HealTrace 單檔 HTML 版 · 評估僅供居家照護追蹤參考，非醫療診斷；紅旗症狀請盡快就醫。</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* Capture a pristine copy of this page before any rendering,
+so "下載 HTML 檔" always yields a clean standalone file. */
+var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+var state = { wounds: [], checkIns: [], tasks: [], activeWoundId: null};
+var draft = {
+photoDataUrl: null, metrics: null, photoConfirmed: false,
+symptoms: { pain: 2, temp: "", exudate: "low", odor: "none", redness: "stable", swelling: "none", pus: "no", bleeding: "none"},
+note: ""
+};
+var lastAnalysis = null;
+var guide = { type: "abrasion", exudate: "low"};
+var liveStream = null;
+
+function $(id){ return document.getElementById(id);}
+function esc(s){
+return String(s == null? "": s).replace(/[&<>"']/g, function(c){
+return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c];
+});
+}
+function uid(prefix){ return prefix + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);}
+function pad(n){ return String(n).padStart(2, "0");}
+function todayISO(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());}
+function nowLabel(){
+var d = new Date();
+return todayISO() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function daysSince(dateStr){
+var start = new Date(dateStr + "T00:00:00").getTime();
+var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+return Math.max(1, Math.floor((today - start) / 86400000) + 1);
+}
+var toastTimer = null;
+function toast(msg){
+var t = $("toast"); t.textContent = msg; t.classList.add("show");
+if (toastTimer) clearTimeout(toastTimer);
+toastTimer = setTimeout(function(){ t.classList.remove("show");}, 3600);
+}
+function activeWound(){
+for (var i = 0; i < state.wounds.length; i++)
+if (state.wounds[i].id === state.activeWoundId) return state.wounds[i];
+return state.wounds[0] || null;
+}
+function recordsOf(woundId){
+return state.checkIns.filter(function(c){ return c.woundId === woundId;})
+.sort(function(a, b){ return a.createdAt - b.createdAt;});
+}
+function riskBadge(level, text){
+var label = text || (level === "red"? "異常警示": level === "yellow"? "密切觀察": "癒合良好");
+return '<span class="badge ' + level + '"><span class="dot"></span>' + esc(label) + "</span>";
+}
+var EXUDATE_TXT = { none:"乾燥", low:"微量滲液", moderate:"中量滲液", high:"大量滲液"};
+var ODOR_TXT = { none:"無異味", mild:"輕微異味", strong:"明顯異味"};
+var REDNESS_TXT = { none:"無紅腫", stable:"紅腫穩定", spreading:"紅腫擴大"};
+var SWELL_TXT = { none:"無腫脹", mild:"輕微腫脹", severe:"明顯腫脹"};
+
+function symptomSummary(s){
+var parts = ["疼痛 " + s.pain + "/10", EXUDATE_TXT[s.exudate], ODOR_TXT[s.odor], REDNESS_TXT[s.redness], SWELL_TXT[s.swelling]];
+if (s.pus === "yes") parts.push("有膿性分泌物");
+if (s.bleeding === "slight") parts.push("微量滲血");
+if (s.bleeding === "active") parts.push("持續出血");
+if (s.temp) parts.push("體溫 " + s.temp + "°C");
+return parts.join(" · ");
+}
+
+/* ---------------- tabs ---------------- */
+function switchTab(name){
+if (name!== "checkin") stopLiveCamera();
+document.querySelectorAll(".tab-btn").forEach(function(b){
+b.classList.toggle("active", b.getAttribute("data-tab") === name);
+});
+document.querySelectorAll(".panel").forEach(function(p){
+p.classList.toggle("active", p.id === "panel-" + name);
+});
+window.scrollTo({ top: 0, behavior: "smooth"});
+}
+document.querySelectorAll(".tab-btn").forEach(function(b){
+b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab"));});
+});
+
+/* ---------------- rendering ---------------- */
+function renderAll(){
+renderStats(); renderWoundList(); renderDetail();
+renderCheckinTargets(); renderTasks(); renderGuide(); renderSummary();
+}
+function renderStats(){
+$("stat-wounds").textContent = state.wounds.length;
+$("stat-records").textContent = state.checkIns.length;
+$("stat-tasks").textContent = state.tasks.filter(function(t){ return!t.done;}).length;
+var worst = null;
+state.wounds.forEach(function(w){
+var recs = recordsOf(w.id);
+if (!recs.length) return;
+var lvl = recs[recs.length - 1].riskLevel;
+if (lvl === "red") worst = "red";
+else if (lvl === "yellow" && worst!== "red") worst = "yellow";
+else if (!worst) worst = "green";
+});
+var el = $("stat-risk");
+el.textContent = worst === "red"? "紅燈": worst === "yellow"? "黃燈": worst === "green"? "綠燈": "—";
+el.style.color = worst === "red"? "var(--red)": worst === "yellow"? "var(--amber)": worst === "green"? "var(--green)": "";
+}
+function renderWoundList(){
+var box = $("wound-list");
+if (!state.wounds.length){
+box.innerHTML = '<div class="empty">尚未建立傷口檔案<br/>在下方填寫名稱，即可開始追蹤。</div>';
+return;
+}
+var aw = activeWound();
+box.innerHTML = state.wounds.map(function(w){
+var recs = recordsOf(w.id);
+var last = recs[recs.length - 1];
+return '<button class="wound-item' + (aw && w.id === aw.id? " selected": "") + '" data-action="select-wound" data-id="' + w.id + '">' +
+'<span class="grow"><b>' + esc(w.title) + "</b><small>" + esc(w.location || "未指定部位") +
+" · Day " + daysSince(w.createdDate) + " · " + recs.length + " 筆紀錄</small></span>" +
+(last? '<span class="score">' + last.score + "%</span>": '<span class="badge grey">待首次紀錄</span>') +
+"</button>";
+}).join("");
+}
+function chartSVG(recs){
+if (!recs.length) return '<div class="empty">完成第一次拍照紀錄後，這裡會出現癒合趨勢曲線。</div>';
+var W = 640, H = 210, padX = 36, padY = 26;
+var uw = W - padX * 2, uh = H - padY * 2;
+var pts = recs.map(function(r, i){
+var x = recs.length === 1? W / 2: padX + (i / (recs.length - 1)) * uw;
+var y = padY + uh - (r.score / 100) * uh;
+return { x: x, y: y, score: r.score, risk: r.riskLevel, label: r.dateLabel.slice(5, 10)};
+});
+var line = pts.map(function(p){ return p.x.toFixed(1) + "," + p.y.toFixed(1);}).join(" ");
+var area = pts[0].x.toFixed(1) + "," + (H - padY) + " " + line + " " + pts[pts.length-1].x.toFixed(1) + "," + (H - padY);
+var dots = pts.map(function(p, i){
+var color = p.risk === "red"? "#e11d48": p.risk === "yellow"? "#d97706": "#0b7a6e";
+var showLabel = recs.length <= 6 || i === 0 || i === recs.length - 1 || i % 2 === 0;
+return '<circle cx="' + p.x + '" cy="' + p.y + '" r="5" fill="#fff" stroke="' + color + '" stroke-width="3"/>' +
+'<text x="' + p.x + '" y="' + (p.y - 11) + '" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">' + p.score + "%</text>" +
+(showLabel? '<text x="' + p.x + '" y="' + (H - 6) + '" text-anchor="middle" font-size="12" fill="currentColor" opacity="0.6">' + p.label + "</text>": "");
+}).join("");
+return '<div class="chart-wrap"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="癒合趨勢曲線">' +
+'<defs><linearGradient id="healGrad" x1="0" y1="0" x2="0" y2="1">' +
+'<stop offset="0%" stop-color="#14b8a6" stop-opacity="0.30"/><stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/></linearGradient></defs>' +
+'<line x1="' + padX + '" y1="' + padY + '" x2="' + (W-padX) + '" y2="' + padY + '" stroke="currentColor" opacity="0.12" stroke-dasharray="4,4"/>' +
+'<line x1="' + padX + '" y1="' + (padY + uh/2) + '" x2="' + (W-padX) + '" y2="' + (padY + uh/2) + '" stroke="currentColor" opacity="0.12" stroke-dasharray="4,4"/>' +
+'<line x1="' + padX + '" y1="' + (H-padY) + '" x2="' + (W-padX) + '" y2="' + (H-padY) + '" stroke="currentColor" opacity="0.25"/>' +
+(pts.length > 1? '<polygon points="' + area + '" fill="url(#healGrad)"/><polyline fill="none" stroke="#0b7a6e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="' + line + '"/>': "") +
+dots + "</svg></div>";
+}
+function renderDetail(){
+var box = $("wound-detail");
+var w = activeWound();
+if (!w){
+box.innerHTML = '<div class="card"><h2>開始你的第一次追蹤</h2>' +
+'<p class="sub">HealTrace 把每次換藥的照片與症狀串成一條時間軸，讓你和醫師都看得出傷口是在變好還是變壞。</p>' +
+'<div class="steps">' +
+'<div class="step"><b><span class="n">1</span>建立傷口檔案</b>在左側填入名稱、部位與受傷日期。</div>' +
+'<div class="step"><b><span class="n">2</span>拍照＋填症狀</b>換藥時拍下傷口，填疼痛、滲液、紅腫等感受。</div>' +
+'<div class="step"><b><span class="n">3</span>看燈號與下一步</b>儲存後趨勢、時間軸與照護任務自動更新。</div>' +
+"</div></div>";
+return;
+}
+var recs = recordsOf(w.id);
+var last = recs[recs.length - 1];
+var photos = recs.filter(function(r){ return r.photo;});
+var compareHTML = "";
+if (photos.length >= 2){
+var first = photos[0], latest = photos[photos.length - 1];
+compareHTML = '<h3 style="margin-top:18px">前後對比（拖動滑桿）</h3>' +
+'<div class="compare"><span class="tag l">最早 ' + esc(first.dateLabel.slice(0,10)) + '</span>' +
+'<span class="tag r">最新 ' + esc(latest.dateLabel.slice(0,10)) + "</span>" +
+'<img src="' + first.photo + '" alt="最早的傷口照片" />' +
+'<img class="after" id="compare-after" src="' + latest.photo + '" alt="最新的傷口照片" />' +
+'<div class="divider" id="compare-divider"></div></div>' +
+'<input type="range" id="compare-range" min="0" max="100" value="50" aria-label="前後對比滑桿" />';
+}
+var timeline = recs.length? '<div class="timeline">' + recs.slice().reverse().map(function(r){
+return '<div class="record"><div class="thumb">' +
+(r.photo? '<img src="' + r.photo + '" alt="傷口紀錄照片" />': "無照片<br/>Day " + r.day) + "</div>" +
+'<div class="body"><div class="top"><span class="when">' + esc(r.dateLabel) + " · Day " + r.day + "</span>" +
+riskBadge(r.riskLevel, r.riskText) + "</div>" +
+"<p>" + esc(r.trendText) + "</p>" +
+'<div class="sym">癒合指數 <b>' + r.score + "%</b> · 來源：" + esc(r.source || "規則引擎") + "<br/>" + esc(symptomSummary(r.symptoms)) +
+(r.note? "<br/>備註：" + esc(r.note): "") + "</div></div>" +
+'<button class="icon-btn" data-action="delete-record" data-id="' + r.id + '" aria-label="刪除這筆紀錄" title="刪除紀錄">✕</button></div>';
+}).join("") + "</div>"
+: '<div class="empty">尚無紀錄。點「新增今日紀錄」，拍下第一張照片建立基準。</div>';
+
+box.innerHTML = '<div class="card">' +
+'<div class="detail-head"><div><h2>' + esc(w.title) + "</h2>" +
+'<div class="meta">' + esc(w.location || "未指定部位") + " · " + esc(w.type) +
+"<br/>建檔於 " + esc(w.createdDate) + " · 今天是 Day " + daysSince(w.createdDate) + " · 共 " + recs.length + " 筆紀錄</div></div>" +
+'<div class="score-box"><div class="big">' + (last? last.score + "%": "—") + "</div><small>綜合癒合指數</small><br/>" +
+(last? riskBadge(last.riskLevel, last.riskText): '<span class="badge grey">待首次評估</span>') + "</div></div>" +
+'<div class="progress"><div style="width:' + (last? last.score: 0) + '%"></div></div>' +
+(last? '<div class="rec-box"><b>最新建議：</b>' + esc(last.nextAction) + "</div>": "") +
+'<div class="action-row"><button class="btn primary" data-action="go-checkin">新增今日紀錄</button>' +
+'<button class="btn" data-action="go-data">回診摘要</button>' +
+'<button class="btn danger" data-action="delete-wound" data-id="' + w.id + '">刪除此傷口</button></div>' +
+'<h3 style="margin-top:20px">癒合趨勢量化曲線</h3>' + chartSVG(recs) +
+compareHTML +
+'<h3 style="margin-top:20px">歷史紀錄時間軸</h3>' + timeline +
+"</div>";
+var range = $("compare-range");
+if (range){
+range.addEventListener("input", function(){
+var v = range.value;
+$("compare-after").style.clipPath = "inset(0 0 0 " + v + "%)";
+$("compare-divider").style.left = v + "%";
+});
+}
+}
+function renderCheckinTargets(){
+var sel = $("checkin-wound");
+var current = sel.value || state.activeWoundId;
+if (!state.wounds.length){
+sel.innerHTML = '<option value="">（請先在「傷口追蹤」建立傷口檔案）</option>';
+return;
+}
+sel.innerHTML = state.wounds.map(function(w){
+return '<option value="' + w.id + '">' + esc(w.title) + "（" + esc(w.location || "未指定部位") + "）</option>";
+}).join("");
+if (current && state.wounds.some(function(w){ return w.id === current;})) sel.value = current;
+}
+function renderTasks(){
+var box = $("task-list");
+if (!state.tasks.length){
+box.innerHTML = '<div class="empty">尚無照護任務。完成一次評估後，系統會自動建立下一步任務。</div>';
+return;
+}
+var sorted = state.tasks.slice().sort(function(a, b){
+if (a.done!== b.done) return a.done? 1: -1;
+return (a.due || "9999") < (b.due || "9999")? -1: 1;
+});
+box.innerHTML = sorted.map(function(t){
+return '<div class="task' + (t.done? " done": "") + '">' +
+'<button class="check" data-action="toggle-task" data-id="' + t.id + '" aria-label="標記任務完成">' + (t.done? "✓": "") + "</button>" +
+'<div class="grow"><div class="t-title">' + esc(t.title) + "</div>" +
+(t.due? "<small>預定：" + esc(t.due.replace("T", " ")) + "</small>": "<small>未設定時間</small>") + "</div>" +
+'<button class="icon-btn" data-action="delete-task" data-id="' + t.id + '" aria-label="刪除任務">✕</button></div>';
+}).join("");
+}
+function renderGuide(){
+var title, desc, freq;
+if (guide.type === "surgical" && guide.exudate === "high"){
+title = "高吸收力泡棉敷料＋盡快回診確認";
+desc = "術後縫合口出現中大量滲液並不尋常，可能代表傷口滲漏或感染。先以高吸收泡棉覆蓋保持周圍乾燥，並聯絡手術醫師或回診檢查，不要自行拆除縫線。";
+freq = "滲濕即更換，並於今日內聯絡醫療單位。";
+} else if (guide.type === "surgical"){
+title = "無菌不沾黏紗布 / 防水透氣敷料";
+desc = "外科縫合傷口需保持清潔乾燥，避免縫線受潮滋生細菌；淋浴時建議貼上防水膜保護。";
+freq = "每日換藥 1 次，敷料潮濕或滲血時立即更換。";
+} else if (guide.type === "burn" && guide.exudate === "high"){
+title = "銀離子敷料或高吸收泡棉＋醫療評估";
+desc = "燙傷合併大量滲液感染風險較高，建議使用抗菌或高吸收敷料，並盡快至外科或燒燙傷門診評估；水泡切勿自行刺破。";
+freq = "每日至少更換 1 次，滲液達邊緣前即更換。";
+} else if (guide.type === "burn"){
+title = "含藥性抗菌油布 / 不沾黏網布";
+desc = "燙傷表皮脆弱，使用不沾黏抗菌網布搭配無菌紗布覆蓋，可降低換藥撕裂水泡的風險。";
+freq = "依滲液量每日更換 1 次，水泡切勿自行刺破。";
+} else if (guide.exudate === "high"){
+title = "高吸收力泡棉敷料 (Foam Dressing)";
+desc = "組織液較多時人工皮容易飽和滲漏；泡棉敷料吸收與鎖水能力佳，能防止周圍皮膚浸潤發白。";
+freq = "滲液達敷料邊緣前即更換，約每日 1～2 次。";
+} else {
+title = "親水性人工皮 (Hydrocolloid)";
+desc = "適合表淺且滲液少的擦傷，能維持微酸濕潤環境加速上皮細胞移行，減少換藥撕扯疼痛與留疤機率。";
+freq = "每 2～3 天更換，或人工皮吸飽滲液變白鼓起時更換。";
+}
+$("dressing-result").innerHTML = "<b>推薦敷料：" + esc(title) + "</b><br/>" + esc(desc) +
+"<br/><b>更換頻率：</b>" + esc(freq);
+}
+function buildSummary(){
+var w = activeWound();
+if (!w) return "尚未建立傷口檔案。建立並完成至少一次紀錄後，這裡會產生回診摘要。";
+var recs = recordsOf(w.id);
+var lines = ["",
+"傷口：" + w.title + "（" + (w.location || "未指定部位") + "）",
+"類型：" + w.type + " · 受傷/手術日期：" + w.createdDate + " · 追蹤 Day " + daysSince(w.createdDate)];
+if (!recs.length){
+lines.push("目前尚無拍照紀錄。");
+return lines.join("\n");
+}
+var first = recs[0], last = recs[recs.length - 1];
+lines.push("紀錄次數：" + recs.length + " 次（" + first.dateLabel + " ～ " + last.dateLabel + "）");
+lines.push("癒合指數：" + first.score + "% → " + last.score + "%（" + last.riskText + "）");
+lines.push("最新趨勢：" + last.trendText);
+lines.push("最新症狀：" + symptomSummary(last.symptoms));
+if (last.note) lines.push("備註：" + last.note);
+lines.push("系統建議：" + last.nextAction);
+ lines.push("評估來源：" + (last.source || "規則引擎"));
+lines.push("※ 本摘要由居家追蹤紀錄產生，評估非醫療診斷。");
+return lines.join("\n");
+}
+function renderSummary(){ $("summary-text").value = buildSummary();}
+</script>
+
+<script>
+"use strict";
+/* Re-capture now that the full document (both scripts) is parsed,
+   still before init rendering, for a clean standalone download. */
+PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+/* ---------------- wound actions ---------------- */
+$("w-date").value = todayISO();
+$("btn-create-wound").addEventListener("click", function(){
+  var title = $("w-title").value.trim();
+  if (!title){ toast("請先輸入傷口名稱"); $("w-title").focus(); return; }
+  var w = {
+    id: uid("W"), title: title,
+    location: $("w-location").value.trim(),
+    type: $("w-type").value,
+    createdDate: $("w-date").value || todayISO()
+  };
+  state.wounds.push(w);
+  state.activeWoundId = w.id;
+  $("w-title").value = ""; $("w-location").value = "";
+  renderAll();
+  toast("已建立「" + title + "」追蹤檔案，現在拍下第一張照片吧");
+  switchTab("checkin");
+});
+
+function armOrRun(btn, label, fn){
+  if (btn.getAttribute("data-armed") === "1"){ fn(); return; }
+  btn.setAttribute("data-armed", "1");
+  btn.classList.add("armed");
+  var old = btn.textContent;
+  btn.textContent = label;
+  setTimeout(function(){
+    if (document.body.contains(btn)){
+      btn.removeAttribute("data-armed"); btn.classList.remove("armed"); btn.textContent = old;
+    }
+  }, 3200);
+}
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-action]");
+  if (!el) return;
+  var action = el.getAttribute("data-action"), id = el.getAttribute("data-id");
+  if (action === "select-wound"){ state.activeWoundId = id; renderAll(); }
+  else if (action === "go-checkin"){ switchTab("checkin"); }
+  else if (action === "go-data"){ switchTab("data"); }
+  else if (action === "delete-wound"){
+    armOrRun(el, "再點一次確認刪除傷口與其紀錄", function(){
+      state.wounds = state.wounds.filter(function(w){ return w.id !== id; });
+      state.checkIns = state.checkIns.filter(function(c){ return c.woundId !== id; });
+      if (state.activeWoundId === id) state.activeWoundId = state.wounds.length ? state.wounds[0].id : null;
+      renderAll(); toast("已刪除傷口檔案與其紀錄");
+    });
+  }
+  else if (action === "delete-record"){
+    armOrRun(el, "確認?", function(){
+      state.checkIns = state.checkIns.filter(function(c){ return c.id !== id; });
+      renderAll(); toast("已刪除這筆紀錄，趨勢已更新");
+    });
+  }
+  else if (action === "toggle-task"){
+    state.tasks.forEach(function(t){ if (t.id === id) t.done = !t.done; });
+    renderAll();
+  }
+  else if (action === "delete-task"){
+    state.tasks = state.tasks.filter(function(t){ return t.id !== id; });
+    renderAll(); toast("已刪除任務");
+  }
+  else if (action === "save-analysis"){ saveAnalysis(); }
+});
+
+/* ---------------- segmented controls ---------------- */
+document.querySelectorAll("[data-seg]").forEach(function(group){
+  var key = group.getAttribute("data-seg");
+  group.querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      group.querySelectorAll("button").forEach(function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      draft.symptoms[key] = btn.getAttribute("data-val");
+    });
+  });
+});
+document.querySelectorAll("[data-guide]").forEach(function(group){
+  var key = group.getAttribute("data-guide");
+  group.querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      group.querySelectorAll("button").forEach(function(b){ b.classList.remove("on"); });
+      btn.classList.add("on");
+      guide[key] = btn.getAttribute("data-val");
+      renderGuide();
+    });
+  });
+});
+$("pain-range").addEventListener("input", function(){
+  draft.symptoms.pain = Number(this.value);
+  $("pain-val").textContent = this.value;
+});
+
+/* ---------------- photo handling ---------------- */
+function analyzePixels(img){
+  var size = 160;
+  var canvas = document.createElement("canvas");
+  var scale = Math.min(1, size / Math.max(img.width, img.height));
+  canvas.width = Math.max(2, Math.round(img.width * scale));
+  canvas.height = Math.max(2, Math.round(img.height * scale));
+  var ctx = canvas.getContext("2d");
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  var n = canvas.width * canvas.height;
+  var brightSum = 0, redCount = 0;
+  var gray = new Float32Array(n);
+  for (var i = 0; i < n; i++){
+    var r = data[i*4], g = data[i*4+1], b = data[i*4+2];
+    var lum = 0.299*r + 0.587*g + 0.114*b;
+    gray[i] = lum; brightSum += lum;
+    if (r > 90 && r > g * 1.28 && r > b * 1.28) redCount++;
+  }
+  var edgeSum = 0, edgeN = 0;
+  for (var y = 0; y < canvas.height; y++){
+    for (var x = 1; x < canvas.width; x++){
+      edgeSum += Math.abs(gray[y*canvas.width + x] - gray[y*canvas.width + x - 1]);
+      edgeN++;
+    }
+  }
+  return {
+    brightness: Math.round(brightSum / n),
+    redRatio: Math.round(redCount / n * 1000) / 10,
+    sharpness: Math.round(edgeSum / Math.max(1, edgeN) * 10) / 10
+  };
+}
+function setPhoto(dataUrl, metrics){
+  draft.photoDataUrl = dataUrl;
+  draft.metrics = metrics;
+  draft.photoConfirmed = false;
+  updateConfirmUI();
+  var img = $("photo-preview");
+  img.src = dataUrl; img.hidden = false;
+  $("photo-placeholder").hidden = true;
+  $("live-video").hidden = true;
+  $("guide-frame").hidden = false;
+  renderPhotoChips();
+}
+function renderPhotoChips(){
+  var box = $("photo-chips"), m = draft.metrics;
+  if (!m){ box.innerHTML = ""; return; }
+  var chips = [];
+  if (m.brightness < 50) chips.push('<span class="chip warn">光線偏暗（亮度 ' + m.brightness + "），建議補光重拍</span>");
+  else if (m.brightness > 232) chips.push('<span class="chip warn">畫面過曝（亮度 ' + m.brightness + "），建議避開直射光</span>");
+  else chips.push('<span class="chip ok">亮度適中（' + m.brightness + "）</span>");
+  if (m.sharpness < 2.2) chips.push('<span class="chip warn">畫面可能模糊，建議穩定手機重拍</span>');
+  else chips.push('<span class="chip ok">清晰度可接受</span>');
+  chips.push('<span class="chip">偏紅像素比例 ' + m.redRatio + "%（僅供趨勢參考）</span>");
+  box.innerHTML = chips.join("");
+}
+function processImageSource(src){
+  var img = new Image();
+  img.onload = function(){
+    var maxDim = 1024;
+    var w = img.width, h = img.height;
+    if (w > maxDim || h > maxDim){
+      if (w > h){ h = Math.round(h * maxDim / w); w = maxDim; }
+      else { w = Math.round(w * maxDim / h); h = maxDim; }
+    }
+    var canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+    setPhoto(canvas.toDataURL("image/jpeg", 0.86), analyzePixels(img));
+    toast("照片已載入，請確認傷口位於畫面中央");
+  };
+  img.onerror = function(){ toast("無法讀取這張照片，請換一張試試"); };
+  img.src = src;
+}
+$("photo-input").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  stopLiveCamera();
+  var reader = new FileReader();
+  reader.onload = function(e){ processImageSource(e.target.result); };
+  reader.readAsDataURL(file);
+  this.value = "";
+});
+function updateConfirmUI(){
+  var btn = $("btn-confirm-photo");
+  btn.classList.toggle("on", draft.photoConfirmed);
+  btn.setAttribute("aria-pressed", draft.photoConfirmed ? "true" : "false");
+  $("confirm-box").textContent = draft.photoConfirmed ? "✓" : "";
+}
+$("btn-confirm-photo").addEventListener("click", function(){
+  draft.photoConfirmed = !draft.photoConfirmed;
+  updateConfirmUI();
+});
+
+/* live camera */
+$("btn-live-camera").addEventListener("click", function(){
+  if (liveStream){ stopLiveCamera(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast("此瀏覽器不支援即時鏡頭，請改用「系統相機拍照 / 上傳照片」");
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 960 } },
+    audio: false
+  }).then(function(stream){
+    liveStream = stream;
+    var video = $("live-video");
+    video.srcObject = stream;
+    video.hidden = false;
+    $("photo-preview").hidden = true;
+    $("photo-placeholder").hidden = true;
+    $("guide-frame").hidden = false;
+    $("btn-capture").hidden = false;
+    $("btn-live-camera").textContent = "關閉鏡頭";
+    toast("鏡頭已開啟，將傷口對準框內後按下拍攝");
+  }).catch(function(){
+    toast("無法開啟相機權限，請改用「系統相機拍照 / 上傳照片」");
+  });
+});
+function stopLiveCamera(){
+  if (liveStream){
+    liveStream.getTracks().forEach(function(t){ t.stop(); });
+    liveStream = null;
+  }
+  var video = $("live-video");
+  if (video){ video.srcObject = null; video.hidden = true; }
+  $("btn-capture").hidden = true;
+  $("btn-live-camera").textContent = "開啟即時鏡頭";
+  if (!draft.photoDataUrl){
+    $("photo-placeholder").hidden = false;
+    $("guide-frame").hidden = true;
+  }
+}
+$("btn-capture").addEventListener("click", function(){
+  var video = $("live-video");
+  if (!video.videoWidth){ toast("相機畫面尚未就緒，請稍候再試"); return; }
+  var canvas = document.createElement("canvas");
+  canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+  canvas.getContext("2d").drawImage(video, 0, 0);
+  var dataUrl = canvas.toDataURL("image/jpeg", 0.9);
+  stopLiveCamera();
+  processImageSource(dataUrl);
+});
+
+/* ---------------- assessment engine ---------------- */
+function assess(wound, symptoms, metrics){
+  var s = symptoms;
+  var temp = s.temp === "" ? null : Number(s.temp);
+  var burden = s.pain * 3;
+  burden += { none:0, low:4, moderate:12, high:20 }[s.exudate];
+  burden += { none:0, mild:6, strong:15 }[s.odor];
+  burden += { none:0, stable:4, spreading:15 }[s.redness];
+  burden += { none:0, mild:6, severe:14 }[s.swelling];
+  if (s.pus === "yes") burden += 18;
+  burden += { none:0, slight:4, active:16 }[s.bleeding];
+  if (temp !== null && temp >= 38.5) burden += 18;
+  else if (temp !== null && temp >= 37.8) burden += 9;
+
+  var day = daysSince(wound.createdDate);
+  var base = 30 + Math.min(58, day * 4);
+  var score = Math.round(Math.max(5, Math.min(97, base - burden * 0.55)));
+
+  var redFlags = [];
+  if (temp !== null && temp >= 38.5) redFlags.push("體溫 " + temp + "°C 達高燒");
+  if (s.pus === "yes" && s.redness === "spreading") redFlags.push("膿性分泌物合併紅腫擴大");
+  if (s.odor === "strong" && (s.exudate === "high" || s.exudate === "moderate")) redFlags.push("明顯異味合併滲液增加");
+  if (s.pain >= 8 && s.redness === "spreading") redFlags.push("劇烈疼痛合併紅腫擴大");
+  if (s.bleeding === "active") redFlags.push("持續出血");
+  if (s.swelling === "severe" && temp !== null && temp >= 37.8) redFlags.push("明顯腫脹合併發燒");
+
+  var level, riskText, nextAction;
+  if (redFlags.length){
+    level = "red"; riskText = "異常警示";
+    nextAction = "今日就醫評估：已觸發紅旗規則（" + redFlags.join("、") + "），請攜帶本頁回診摘要前往外科、皮膚科或原手術門診，不要只靠居家觀察。";
+  } else if (burden >= 26 || s.pain >= 6 || s.redness === "spreading" || s.pus === "yes" || (temp !== null && temp >= 37.8)){
+    level = "yellow"; riskText = "密切觀察";
+    nextAction = "24 小時內複查：加強清潔與換藥頻率，明天同一時間再拍照比較；若紅腫繼續擴大、出現膿液、異味或發燒，立即就醫。";
+  } else {
+    level = "green"; riskText = "癒合良好";
+    nextAction = "維持目前照護：依敷料建議定期更換，2～3 天後再拍照追蹤即可；新皮膚注意防曬，減少色素沉澱。";
+  }
+
+  var recs = recordsOf(wound.id);
+  var last = recs[recs.length - 1];
+  var trendText;
+  if (!last){
+    trendText = "基準建檔紀錄（Day " + day + "），後續每次紀錄都會與本次比較。";
+  } else {
+    var diff = score - last.score;
+    var painDiff = s.pain - last.symptoms.pain;
+    trendText = "較上次（" + last.dateLabel + "）癒合指數" +
+      (diff > 0 ? "上升 " + diff + " 分" : diff < 0 ? "下降 " + Math.abs(diff) + " 分" : "持平") +
+      "，疼痛" + (painDiff > 0 ? "由 " + last.symptoms.pain + " 分升至 " + s.pain + " 分" :
+        painDiff < 0 ? "由 " + last.symptoms.pain + " 分降至 " + s.pain + " 分" : "維持 " + s.pain + " 分") + "。";
+  }
+
+  var evidence = [];
+  var infectionClues = [];
+  if (s.redness === "spreading") infectionClues.push("紅腫範圍正在擴大");
+  if (s.pus === "yes") infectionClues.push("出現黃白色膿性分泌物");
+  if (s.odor === "strong") infectionClues.push("有明顯異味");
+  if (s.exudate === "high" || s.exudate === "moderate") infectionClues.push("滲液量增加（" + EXUDATE_TXT[s.exudate] + "）");
+  if (temp !== null && temp >= 37.8) infectionClues.push("體溫 " + temp + "°C");
+  if (s.pain >= 6) infectionClues.push("疼痛達 " + s.pain + "/10");
+  if (infectionClues.length >= 2){
+    evidence.push({ clues: infectionClues.slice(0, 3).join("＋"),
+      inference: level === "red" ? "多項感染徵象共同出現，疑似局部感染風險高" : "多項發炎徵象共同出現，需密切觀察是否進展為感染" });
+  }
+  var healingClues = [];
+  if (s.pain <= 3) healingClues.push("疼痛僅 " + s.pain + "/10");
+  if (s.exudate === "none" || s.exudate === "low") healingClues.push(EXUDATE_TXT[s.exudate]);
+  if (s.redness !== "spreading") healingClues.push(REDNESS_TXT[s.redness]);
+  if (s.odor === "none" && s.pus === "no") healingClues.push("無異味、無膿性分泌物");
+  if (healingClues.length >= 2 && level === "green"){
+    evidence.push({ clues: healingClues.slice(0, 3).join("＋"), inference: "發炎徵象消退，癒合進展穩定" });
+  }
+  if (metrics){
+    var photoClues = ["偏紅像素比例 " + metrics.redRatio + "%", "亮度 " + metrics.brightness];
+    if (last && last.metrics){
+      var rd = Math.round((metrics.redRatio - last.metrics.redRatio) * 10) / 10;
+      photoClues.push("偏紅比例較上次" + (rd > 0 ? "上升 " + rd + "%" : rd < 0 ? "下降 " + Math.abs(rd) + "%" : "持平"));
+    }
+    evidence.push({ clues: photoClues.join("＋"),
+      inference: metrics.redRatio >= 20 ? "畫面偏紅範圍較大，可能反映發炎或血色組織，建議對照紅腫範圍一起判讀" :
+        "畫面偏紅範圍不高，與症狀燈號交叉比對後判讀" });
+  } else {
+    evidence.push({ clues: "本次未附照片", inference: "僅以症狀與歷史紀錄評估，信心程度較低，建議下次補上照片" });
+  }
+  if (last){
+    evidence.push({ clues: "癒合指數 " + last.score + "% → " + score + "%＋疼痛 " + last.symptoms.pain + " → " + s.pain + " 分",
+      inference: score >= last.score ? "整體走勢往改善方向" : "整體走勢較上次退步，需留意原因" });
+  }
+
+  var confidence = "中", confWhy = "有症狀與歷史紀錄可比對";
+  if (metrics && metrics.brightness >= 50 && metrics.brightness <= 232 && metrics.sharpness >= 2.2){
+    confidence = "高"; confWhy = "照片亮度與清晰度可接受，且症狀填寫完整";
+  } else if (!metrics){
+    confidence = "低"; confWhy = "未附照片，無法交叉比對影像變化";
+  } else if (metrics.brightness < 50 || metrics.brightness > 232 || metrics.sharpness < 2.2){
+    confidence = "低"; confWhy = "照片光線或清晰度不佳，影像指標僅供參考";
+  }
+
+  var careAdvice = level === "red"
+    ? "不要自行塗抹來路不明藥膏或刺破水泡；以無菌紗布覆蓋保護，盡快就醫並出示回診摘要。"
+    : level === "yellow"
+    ? "以無菌生理食鹽水徹底沖洗，改用高吸收力敷料，24 小時內再次拍照；若出現紅旗症狀立即就醫。"
+    : "維持濕潤療創與目前敷料即可，避免撕除新生薄皮；活動時減少傷口部位過度拉扯。";
+
+  return {
+    score: score, riskLevel: level, riskText: riskText, trendText: trendText,
+    nextAction: nextAction, careAdvice: careAdvice, evidence: evidence,
+    confidence: confidence, confWhy: confWhy, redFlags: redFlags, day: day
+  };
+}
+
+$("btn-analyze").addEventListener("click", function(){ runAnalysis(); });
+
+function renderResult(wound, r){
+  var ev = r.evidence.map(function(e){
+    return "<li>" + esc(e.clues) + (e.inference ? ' <span class="arrow">→</span> ' + esc(e.inference) : "") + "</li>";
+  }).join("");
+  $("result-area").innerHTML =
+    '<div class="result ' + r.riskLevel + '">' +
+    '<div class="result-head"><div><h2 style="margin:0 0 4px">評估報告：' + esc(wound.title) + "（Day " + r.day + "）</h2>" +
+    '<div class="meta">' + esc(symptomSummary(draft.symptoms)) + '</div><span class="source-banner">評估來源：' + esc(r.source || "規則引擎") + "</span></div>" +
+    '<div class="score-box"><div class="big">' + r.score + '%</div><small>癒合指數</small><br/>' +
+    riskBadge(r.riskLevel, r.riskText) + "</div></div>" +
+    '<div class="next-action ' + r.riskLevel + '"><b>下一步行動</b><br/>' + esc(r.nextAction) + "</div>" +
+    "<p style='margin:0 0 10px;line-height:1.65'><b>趨勢：</b>" + esc(r.trendText) + "</p>" +
+    "<h3>證據 → 推論</h3><ul class='evidence'>" + ev + "</ul>" +
+    '<div class="rec-box"><b>照護建議：</b>' + esc(r.careAdvice) +
+    "<br/><b>評估信心：" + r.confidence + "</b>（" + esc(r.confWhy) + "）</div>" +
+    '<div style="height:14px"></div>' +
+    '<button class="btn primary big" data-action="save-analysis">確認並存入追蹤紀錄</button>' +
+    '<p class="disclaimer">本評估由影像像素指標、症狀與紅旗規則在本機計算，僅供居家照護追蹤與回診參考，不是醫療診斷。</p></div>';
+}
+
+function saveAnalysis(){
+  if (!lastAnalysis) return;
+  var wound = state.wounds.filter(function(w){ return w.id === lastAnalysis.woundId; })[0];
+  if (!wound) return;
+  var r = lastAnalysis.result;
+  state.checkIns.push({
+    id: uid("C"), woundId: wound.id, createdAt: Date.now(), dateLabel: nowLabel(),
+    day: r.day, score: r.score, riskLevel: r.riskLevel, riskText: r.riskText,
+    trendText: r.trendText, nextAction: r.nextAction, careAdvice: r.careAdvice, source: r.source || "規則引擎",
+    symptoms: JSON.parse(JSON.stringify(draft.symptoms)),
+    note: draft.note, photo: draft.photoDataUrl, metrics: draft.metrics
+  });
+  var taskTitle = r.riskLevel === "red" ? "今日就醫評估：" + wound.title
+    : r.riskLevel === "yellow" ? "24 小時後複查拍照：" + wound.title
+    : "2～3 天後拍照追蹤：" + wound.title;
+  var due = new Date(Date.now() + (r.riskLevel === "red" ? 2 : r.riskLevel === "yellow" ? 24 : 60) * 3600000);
+  state.tasks.push({
+    id: uid("T"), title: taskTitle, done: false,
+    due: due.getFullYear() + "-" + pad(due.getMonth()+1) + "-" + pad(due.getDate()) + "T" + pad(due.getHours()) + ":" + pad(due.getMinutes())
+  });
+  state.activeWoundId = wound.id;
+  lastAnalysis = null;
+  draft.photoDataUrl = null; draft.metrics = null; draft.photoConfirmed = false; draft.note = "";
+  $("checkin-note").value = "";
+  $("photo-preview").hidden = true; $("photo-preview").removeAttribute("src");
+  $("photo-placeholder").hidden = false; $("guide-frame").hidden = true;
+  $("photo-chips").innerHTML = ""; updateConfirmUI();
+  $("result-area").innerHTML = "";
+  renderAll();
+  toast("已存入紀錄，趨勢、時間軸與照護任務已同步更新");
+  switchTab("dashboard");
+}
+
+/* ---------------- tasks ---------------- */
+$("btn-add-task").addEventListener("click", function(){
+  var title = $("task-title").value.trim();
+  if (!title){ toast("請輸入任務內容"); $("task-title").focus(); return; }
+  state.tasks.push({ id: uid("T"), title: title, due: $("task-due").value || "", done: false });
+  $("task-title").value = ""; $("task-due").value = "";
+  renderAll(); toast("已新增照護任務");
+});
+
+/* ---------------- data: export / import / download ---------------- */
+function downloadBlob(content, filename, type){
+  var blob = new Blob([content], { type: type });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+}
+function exportBackup(){
+  var payload = {
+    app: "HealTrace", version: 1, exportedAt: new Date().toISOString(),
+    wounds: state.wounds, checkIns: state.checkIns, tasks: state.tasks,
+    activeWoundId: state.activeWoundId
+  };
+  downloadBlob(JSON.stringify(payload, null, 2), "healtrace-backup-" + todayISO() + ".json", "application/json");
+  toast("備份已匯出，請妥善保存（內含傷口照片）");
+}
+$("btn-export").addEventListener("click", exportBackup);
+$("btn-export-top").addEventListener("click", exportBackup);
+
+function downloadHTML(){
+  downloadBlob(PRISTINE_HTML, "healtrace.html", "text/html;charset=utf-8");
+  toast("已下載 healtrace.html，可離線開啟使用");
+}
+$("btn-download-html").addEventListener("click", downloadHTML);
+$("btn-download-html-top").addEventListener("click", downloadHTML);
+
+$("import-input").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      var data = JSON.parse(e.target.result);
+      if (!data || !Array.isArray(data.wounds) || !Array.isArray(data.checkIns) || !Array.isArray(data.tasks))
+        throw new Error("格式不符");
+      data.checkIns.forEach(function(c){
+        if (c.photo && String(c.photo).indexOf("data:image/") !== 0) c.photo = null;
+        c.score = Math.max(0, Math.min(100, Number(c.score) || 0));
+        if (["green","yellow","red"].indexOf(c.riskLevel) < 0) c.riskLevel = "yellow";
+      });
+      state.wounds = data.wounds; state.checkIns = data.checkIns; state.tasks = data.tasks;
+      state.activeWoundId = data.activeWoundId || (state.wounds[0] && state.wounds[0].id) || null;
+      renderAll();
+      toast("備份匯入完成，共 " + state.wounds.length + " 個傷口、" + state.checkIns.length + " 筆紀錄");
+      switchTab("dashboard");
+    } catch (err){
+      toast("匯入失敗：這不是有效的 HealTrace 備份檔");
+    }
+  };
+  reader.readAsText(file);
+  this.value = "";
+});
+
+$("btn-copy-summary").addEventListener("click", function(){
+  var text = buildSummary();
+  function done(){ toast("已複製回診摘要，可貼給醫師或家屬"); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+$("btn-download-summary").addEventListener("click", function(){
+  downloadBlob(buildSummary(), "healtrace-summary-" + todayISO() + ".txt", "text/plain;charset=utf-8");
+  toast("回診摘要已下載");
+});
+$("btn-clear-all").addEventListener("click", function(){
+  armOrRun(this, "再點一次確認清除全部資料", function(){
+    state = { wounds: [], checkIns: [], tasks: [], activeWoundId: null };
+    lastAnalysis = null;
+    renderAll();
+    toast("已清除全部資料");
+    switchTab("dashboard");
+  });
+});
+
+/* init renderAll() runs at the end of the AI settings script below,
+   so the pristine HTML capture includes every script. */
+</script>
+<script>
+"use strict";
+/* Capture pristine standalone HTML now that every script is parsed,
+   before AI-settings status rendering touches the DOM. The stored
+   API key is never part of this markup. */
+PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+
+/* ---------------- AI settings ----------------
+   Personal mode: the Gemini key lives only in this browser.
+   Default sessionStorage (cleared when the tab closes);
+   localStorage only when the user opts in with "記住".
+   The key is never written into the HTML file or the backup export,
+   and is never shown in plaintext. */
+var GEMINI_MODEL = "gemini-3.5-flash-lite";
+/* 個人本機版：把下一行引號內的文字換成你的 Gemini API key。
+   警告：填入後不要把這個 HTML 上傳 GitHub、傳給別人或同步到公開雲端。 */
+var EMBEDDED_GEMINI_API_KEY = "AQ.Ab8RN6IyhOyi406oTVVbMj6_tucj1KgDctVpzPQ5A-kBUrC8sA";
+var LS = { mode: "healtrace.ai.mode", proxy: "healtrace.ai.proxy", key: "healtrace.ai.geminiKey" };
+var aiSettings = { mode: "rule", apiKey: null, keyRemembered: false, proxyUrl: "" };
+try {
+  aiSettings.mode = localStorage.getItem(LS.mode) || "rule";
+  aiSettings.proxyUrl = localStorage.getItem(LS.proxy) || "";
+  var rememberedKey = localStorage.getItem(LS.key);
+  if (rememberedKey){ aiSettings.apiKey = rememberedKey; aiSettings.keyRemembered = true; }
+  else aiSettings.apiKey = sessionStorage.getItem(LS.key);
+} catch (e) { /* storage unavailable (private mode): key stays in memory only */ }
+if (EMBEDDED_GEMINI_API_KEY && EMBEDDED_GEMINI_API_KEY.indexOf("PASTE_") !== 0) {
+  aiSettings.apiKey = EMBEDDED_GEMINI_API_KEY;
+  aiSettings.mode = "gemini";
+  aiSettings.keyEmbedded = true;
+}
+if (["rule","gemini","proxy"].indexOf(aiSettings.mode) < 0) aiSettings.mode = "rule";
+var rememberKeyOptIn = aiSettings.keyRemembered;
+
+function setStatus(id, msg, kind){
+  var el = $(id);
+  el.textContent = msg || "";
+  el.className = "status-line" + (kind ? " " + kind : "");
+}
+function renderAISettings(){
+  document.querySelectorAll("[data-ai-mode] button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-val") === aiSettings.mode);
+  });
+  var modeMsg = aiSettings.mode === "gemini"
+    ? (aiSettings.apiKey ? "目前使用個人 Gemini Key（" + GEMINI_MODEL + "）分析照片，失敗時降級規則引擎。"
+                         : "已選擇個人 Gemini 模式，但尚未儲存 Key；評估時將降級規則引擎。")
+    : aiSettings.mode === "proxy"
+    ? (aiSettings.proxyUrl ? "目前使用自架 Proxy：" + aiSettings.proxyUrl + "，失敗時降級規則引擎。"
+                           : "已選擇 Proxy 模式，但尚未儲存 endpoint；評估時將降級規則引擎。")
+    : "目前使用本機規則引擎，照片不離開裝置。";
+  setStatus("ai-mode-status", modeMsg, aiSettings.mode === "rule" ? "ok" : "");
+  setStatus("key-status", aiSettings.apiKey
+    ? "已儲存 Key（不顯示內容），來源：" + (aiSettings.keyEmbedded ? "HTML 內嵌（個人本機版，請勿分享檔案）" : aiSettings.keyRemembered ? "localStorage（記住在此裝置）" : "sessionStorage（關閉分頁即清除）") + "。"
+    : "尚未儲存 Key。", aiSettings.apiKey ? "ok" : "");
+  setStatus("proxy-status", aiSettings.proxyUrl ? "已儲存 Proxy endpoint。" : "尚未儲存 Proxy endpoint。",
+    aiSettings.proxyUrl ? "ok" : "");
+  var rb = $("btn-remember-key");
+  rb.classList.toggle("on", rememberKeyOptIn);
+  rb.setAttribute("aria-pressed", rememberKeyOptIn ? "true" : "false");
+  $("remember-box").textContent = rememberKeyOptIn ? "✓" : "";
+  if (aiSettings.proxyUrl && !$("proxy-url-input").value) $("proxy-url-input").value = aiSettings.proxyUrl;
+}
+document.querySelectorAll("[data-ai-mode] button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    aiSettings.mode = btn.getAttribute("data-val");
+    try { localStorage.setItem(LS.mode, aiSettings.mode); } catch (e) {}
+    renderAISettings();
+  });
+});
+$("btn-remember-key").addEventListener("click", function(){
+  rememberKeyOptIn = !rememberKeyOptIn;
+  renderAISettings();
+});
+$("btn-save-key").addEventListener("click", function(){
+  var key = $("gemini-key-input").value.trim();
+  if (key.length < 10){ setStatus("key-status", "Key 格式看起來不完整，請確認後再儲存。", "err"); return; }
+  aiSettings.apiKey = key;
+  aiSettings.keyRemembered = rememberKeyOptIn;
+  try {
+    if (rememberKeyOptIn){
+      localStorage.setItem(LS.key, key);
+      sessionStorage.removeItem(LS.key);
+    } else {
+      sessionStorage.setItem(LS.key, key);
+      localStorage.removeItem(LS.key);
+    }
+  } catch (e) {
+    setStatus("key-status", "此瀏覽器無法使用儲存空間，Key 僅保留在本次開啟期間。", "err");
+  }
+  $("gemini-key-input").value = "";
+  aiSettings.mode = "gemini";
+  try { localStorage.setItem(LS.mode, "gemini"); } catch (e) {}
+  renderAISettings();
+  toast("Gemini Key 已儲存於" + (rememberKeyOptIn ? "此裝置（localStorage）" : "本次分頁（sessionStorage）"));
+});
+$("btn-clear-key").addEventListener("click", function(){
+  aiSettings.apiKey = null; aiSettings.keyRemembered = false; rememberKeyOptIn = false;
+  try { localStorage.removeItem(LS.key); sessionStorage.removeItem(LS.key); } catch (e) {}
+  $("gemini-key-input").value = "";
+  renderAISettings();
+  toast("已清除儲存的 Gemini Key");
+});
+function validProxyUrl(url){
+  try {
+    var u = new URL(url);
+    return u.protocol === "https:" ||
+      (u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1"));
+  } catch (e) { return false; }
+}
+$("btn-save-proxy").addEventListener("click", function(){
+  var url = $("proxy-url-input").value.trim();
+  if (!validProxyUrl(url)){
+    setStatus("proxy-status", "請輸入有效的 HTTPS endpoint（本機開發可用 http://localhost）。", "err");
+    return;
+  }
+  aiSettings.proxyUrl = url;
+  aiSettings.mode = "proxy";
+  try { localStorage.setItem(LS.proxy, url); localStorage.setItem(LS.mode, "proxy"); } catch (e) {}
+  renderAISettings();
+  toast("Proxy endpoint 已儲存");
+});
+$("btn-clear-proxy").addEventListener("click", function(){
+  aiSettings.proxyUrl = "";
+  $("proxy-url-input").value = "";
+  try { localStorage.removeItem(LS.proxy); } catch (e) {}
+  renderAISettings();
+  toast("已清除 Proxy endpoint");
+});
+
+function fetchWithTimeout(url, options, ms){
+  var controller = ("AbortController" in window) ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, ms || 45000) : null;
+  if (controller) options.signal = controller.signal;
+  return fetch(url, options).then(function(res){
+    if (timer) clearTimeout(timer);
+    return res;
+  }, function(err){
+    if (timer) clearTimeout(timer);
+    throw err;
+  });
+}
+$("btn-test-key").addEventListener("click", function(){
+  var key = $("gemini-key-input").value.trim() || aiSettings.apiKey;
+  if (!key){ setStatus("key-status", "請先輸入或儲存 Key，再測試連線。", "err"); return; }
+  setStatus("key-status", "正在測試 Gemini 連線…");
+  fetchWithTimeout(
+    "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent",
+    { method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with OK" }] }],
+                             generationConfig: { maxOutputTokens: 8 } }) },
+    30000
+  ).then(function(res){
+    if (res.ok) setStatus("key-status", "連線成功，模型 " + GEMINI_MODEL + " 可正常呼叫。", "ok");
+    else setStatus("key-status", "連線失敗（HTTP " + res.status + "），請確認 Key、referrer 限制與 API 權限。", "err");
+  }).catch(function(){
+    setStatus("key-status", "連線失敗：網路或 CORS 錯誤，請檢查網路後再試。", "err");
+  });
+});
+$("btn-test-proxy").addEventListener("click", function(){
+  var url = $("proxy-url-input").value.trim() || aiSettings.proxyUrl;
+  if (!validProxyUrl(url)){ setStatus("proxy-status", "請先輸入有效的 HTTPS endpoint。", "err"); return; }
+  setStatus("proxy-status", "正在測試 Proxy 連線…");
+  fetchWithTimeout(url, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "ping", model: GEMINI_MODEL })
+  }, 30000).then(function(res){
+    if (res.ok) setStatus("proxy-status", "Proxy 連線成功。", "ok");
+    else setStatus("proxy-status", "Proxy 回應 HTTP " + res.status + "，請確認 endpoint 與 CORS 設定。", "err");
+  }).catch(function(){
+    setStatus("proxy-status", "無法連上 Proxy（網路或 CORS 錯誤），請確認 endpoint 與允許來源。", "err");
+  });
+});
+
+/* ---------------- Gemini / Proxy analysis ---------------- */
+function buildAIPrompt(wound, symptoms, last){
+  return "你是一位居家傷口照護輔助 AI。請觀察使用者上傳的照片，並結合以下資訊評估：" +
+    "\n傷口：" + wound.title + "（" + (wound.location || "未指定部位") + "），類型：" + wound.type +
+    "，今天是 Day " + daysSince(wound.createdDate) + "。" +
+    "\n今日症狀：" + symptomSummary(symptoms) + "。" +
+    (last ? "\n上次紀錄（" + last.dateLabel + "）：癒合指數 " + last.score + "%，狀態「" + last.riskText + "」，趨勢：" + last.trendText : "\n這是第一次紀錄。") +
+    "\n規則：1) 先判斷畫面中是否真的有皮膚傷口、擦傷、割傷、紅腫、瘀青或術後縫合口；若拍到的是桌面、鍵盤、正常皮膚等非傷口畫面，woundDetected 設為 false。" +
+    "2) 依真實影像所見描述顏色與組織、邊緣與紅腫、滲液與表面狀態，不要臆測看不到的資訊。" +
+    "3) evidence 每項用「線索＋線索 → 推論」格式，2 到 4 項。" +
+    "4) 這是居家追蹤輔助、不是醫療診斷；有感染徵象時 riskLevel 給 red 並建議就醫。" +
+    "5) 全部使用繁體中文，嚴格以指定 JSON schema 回傳。";
+}
+var AI_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    woundDetected: { type: "BOOLEAN" },
+    score: { type: "INTEGER" },
+    riskLevel: { type: "STRING", enum: ["green", "yellow", "red"] },
+    riskText: { type: "STRING" },
+    trendText: { type: "STRING" },
+    features: { type: "OBJECT", properties: {
+      color: { type: "STRING" }, margin: { type: "STRING" }, exudate: { type: "STRING" }
+    }, required: ["color", "margin", "exudate"] },
+    careAdvice: { type: "STRING" },
+    evidence: { type: "ARRAY", items: { type: "STRING" } },
+    confidenceText: { type: "STRING" }
+  },
+  required: ["woundDetected", "score", "riskLevel", "riskText", "trendText", "features", "careAdvice", "evidence"]
+};
+function validateAIResult(raw){
+  if (!raw || typeof raw !== "object") throw new Error("回應格式不符");
+  var obj = raw.result && typeof raw.result === "object" ? raw.result : raw;
+  if (typeof obj.woundDetected !== "boolean") throw new Error("缺少 woundDetected");
+  var score = Number(obj.score);
+  if (!isFinite(score)) throw new Error("score 無效");
+  if (["green","yellow","red"].indexOf(obj.riskLevel) < 0) throw new Error("riskLevel 無效");
+  function str(v, fallback){ return typeof v === "string" && v.trim() ? v.trim() : fallback; }
+  var f = obj.features || {};
+  return {
+    woundDetected: obj.woundDetected,
+    score: Math.max(0, Math.min(100, Math.round(score))),
+    riskLevel: obj.riskLevel,
+    riskText: str(obj.riskText, "AI 評估").slice(0, 12),
+    trendText: str(obj.trendText, "AI 已完成影像評估，請對照症狀一起判讀。"),
+    features: {
+      color: str(f.color, "未提供"), margin: str(f.margin, "未提供"), exudate: str(f.exudate, "未提供")
+    },
+    careAdvice: str(obj.careAdvice, "維持清潔與目前敷料，持續拍照追蹤。"),
+    evidence: Array.isArray(obj.evidence)
+      ? obj.evidence.filter(function(e){ return typeof e === "string" && e.trim(); }).slice(0, 4) : [],
+    confidenceText: str(obj.confidenceText, "")
+  };
+}
+function callGeminiDirect(wound, symptoms, last){
+  var base64 = draft.photoDataUrl.split(",")[1];
+  var payload = {
+    contents: [{ role: "user", parts: [
+      { text: buildAIPrompt(wound, symptoms, last) },
+      { inlineData: { mimeType: "image/jpeg", data: base64 } }
+    ]}],
+    generationConfig: { responseMimeType: "application/json", responseSchema: AI_SCHEMA }
+  };
+  return fetchWithTimeout(
+    "https://generativelanguage.googleapis.com/v1beta/models/" + GEMINI_MODEL + ":generateContent",
+    { method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": aiSettings.apiKey },
+      body: JSON.stringify(payload) },
+    60000
+  ).then(function(res){
+    if (!res.ok) throw new Error("Gemini HTTP " + res.status);
+    return res.json();
+  }).then(function(data){
+    var text = data && data.candidates && data.candidates[0] &&
+      data.candidates[0].content && data.candidates[0].content.parts &&
+      data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+    if (!text) throw new Error("Gemini 無回應內容");
+    return validateAIResult(JSON.parse(text));
+  });
+}
+function callProxy(wound, symptoms, last){
+  var base64 = draft.photoDataUrl.split(",")[1];
+  var payload = {
+    model: GEMINI_MODEL,
+    prompt: buildAIPrompt(wound, symptoms, last),
+    image: { mimeType: "image/jpeg", data: base64 },
+    wound: { title: wound.title, location: wound.location, type: wound.type, day: daysSince(wound.createdDate) },
+    symptoms: symptoms,
+    lastRecord: last ? { score: last.score, riskText: last.riskText, trendText: last.trendText, dateLabel: last.dateLabel } : null
+  };
+  return fetchWithTimeout(aiSettings.proxyUrl, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  }, 60000).then(function(res){
+    if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+    return res.json();
+  }).then(validateAIResult);
+}
+var LEVEL_ORDER = { green: 0, yellow: 1, red: 2 };
+function mergeAIWithRules(ai, rule, sourceLabel){
+  var level = LEVEL_ORDER[ai.riskLevel] >= LEVEL_ORDER[rule.riskLevel] ? ai.riskLevel : rule.riskLevel;
+  var nextAction, riskText;
+  if (level === rule.riskLevel && LEVEL_ORDER[rule.riskLevel] > LEVEL_ORDER[ai.riskLevel]){
+    nextAction = rule.nextAction + "（症狀紅旗規則覆蓋 AI 的較低風險判斷）";
+    riskText = rule.riskText;
+  } else {
+    riskText = ai.riskText;
+    nextAction = level === "red" ? "今日就醫評估：" + ai.careAdvice
+      : level === "yellow" ? "24 小時內複查：" + ai.careAdvice
+      : "維持目前照護：" + ai.careAdvice;
+  }
+  var evidence = ai.evidence.map(function(e){ return { clues: e, inference: "" }; });
+  evidence.push({
+    clues: "影像特徵：顏色「" + ai.features.color + "」＋邊緣「" + ai.features.margin + "」＋滲液「" + ai.features.exudate + "」",
+    inference: "與症狀燈號交叉比對後判讀"
+  });
+  rule.evidence.forEach(function(e){ evidence.push(e); });
+  return {
+    score: ai.score, riskLevel: level, riskText: riskText,
+    trendText: ai.trendText, nextAction: nextAction, careAdvice: ai.careAdvice,
+    evidence: evidence.slice(0, 6),
+    confidence: ai.confidenceText ? "AI 自評" : rule.confidence,
+    confWhy: ai.confidenceText || rule.confWhy,
+    redFlags: rule.redFlags, day: rule.day, source: sourceLabel
+  };
+}
+function renderNoWound(wound, sourceLabel){
+  lastAnalysis = null;
+  $("result-area").innerHTML =
+    '<div class="result yellow"><div class="result-head"><div>' +
+    '<h2 style="margin:0 0 4px">未偵測到傷口：' + esc(wound.title) + "</h2>" +
+    '<span class="source-banner">評估來源：' + esc(sourceLabel) + "</span></div>" +
+    riskBadge("yellow", "請重新拍攝") + "</div>" +
+    '<div class="next-action yellow"><b>下一步行動</b><br/>照片中沒有清楚的傷口畫面，這筆不會存入紀錄。請在光線充足處、距離約 15 公分，讓傷口置於畫面中央後重拍。</div></div>';
+  $("result-area").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function runAnalysis(){
+  var woundId = $("checkin-wound").value;
+  var wound = state.wounds.filter(function(w){ return w.id === woundId; })[0];
+  if (!wound){ toast("請先建立傷口檔案，再進行紀錄"); switchTab("dashboard"); return; }
+  if (draft.photoDataUrl && !draft.photoConfirmed){
+    toast("請先勾選確認「傷口已清楚位於畫面中央」");
+    $("btn-confirm-photo").scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  draft.symptoms.temp = $("temp-input").value.trim();
+  draft.note = $("checkin-note").value.trim();
+  var rule = assess(wound, draft.symptoms, draft.metrics);
+  var recs = recordsOf(wound.id);
+  var last = recs[recs.length - 1] || null;
+
+  function finishWithRule(sourceLabel){
+    rule.source = sourceLabel;
+    lastAnalysis = { woundId: wound.id, result: rule };
+    renderResult(wound, rule);
+    if (rule.riskLevel === "red") toast("紅旗警示：建議今日就醫評估");
+    $("result-area").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  if (aiSettings.mode === "rule"){ finishWithRule("規則引擎（本機）"); return; }
+  if (!draft.photoDataUrl){
+    finishWithRule("規則引擎（未附照片，AI 影像分析未執行）");
+    return;
+  }
+  var sourceLabel, callFn;
+  if (aiSettings.mode === "gemini"){
+    if (!aiSettings.apiKey){ finishWithRule("規則引擎（尚未設定 Gemini Key，已降級）"); return; }
+    sourceLabel = "Gemini " + GEMINI_MODEL + "（個人 Key）";
+    callFn = function(){ return callGeminiDirect(wound, draft.symptoms, last); };
+  } else {
+    if (!aiSettings.proxyUrl){ finishWithRule("規則引擎（尚未設定 Proxy，已降級）"); return; }
+    sourceLabel = "Gemini " + GEMINI_MODEL + "（自架 Proxy）";
+    callFn = function(){ return callProxy(wound, draft.symptoms, last); };
+  }
+
+  var btn = $("btn-analyze");
+  btn.disabled = true;
+  btn.textContent = "AI 影像分析中，請稍候…";
+  callFn().then(function(ai){
+    btn.disabled = false;
+    btn.textContent = "進行症狀＋影像評估";
+    if (!ai.woundDetected){ renderNoWound(wound, sourceLabel); return; }
+    var merged = mergeAIWithRules(ai, rule, sourceLabel);
+    lastAnalysis = { woundId: wound.id, result: merged };
+    renderResult(wound, merged);
+    if (merged.riskLevel === "red") toast("紅旗警示：建議今日就醫評估");
+    $("result-area").scrollIntoView({ behavior: "smooth", block: "start" });
+  }).catch(function(err){
+    btn.disabled = false;
+    btn.textContent = "進行症狀＋影像評估";
+    var reason = err && err.name === "AbortError" ? "連線逾時"
+      : err && err.message ? err.message : "網路錯誤";
+    finishWithRule("規則引擎（AI 呼叫失敗已降級：" + reason + "）");
+    toast("AI 呼叫失敗，已降級為規則引擎評估");
+  });
+}
+
+/* ---------------- init ---------------- */
+renderAISettings();
+renderAll();
+</script>
+</body>
+</html>
